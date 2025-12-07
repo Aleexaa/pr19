@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>pr19</title>
+<style>
+body {
+    font-family: Arial;
+    padding: 20px;
+    background: #f0f0f0;
+}
+
+nav {
+    background: white;
+    padding: 10px;
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.menu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+}
+
+.menu > li {
+    position: relative;
+}
+
+.menu a {
+    display: block;
+    padding: 10px 20px;
+    text-decoration: none;
+    color: #333;
+}
+
+.menu a:hover {
+    background: #eee;
+}
+
+.submenu {
+    position: absolute;
+    background: white;
+    min-width: 200px;
+    opacity: 0;
+    visibility: hidden;
+    transition: 0.3s;
+    padding: 10px;
+    border-radius: 4px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    top: 100%;
+    left: 0;
+}
+
+.submenu .submenu {
+    left: 100%;
+    top: 0;
+}
+
+.menu li:hover > .submenu {
+    opacity: 1;
+    visibility: visible;
+}
+
+.category:after {
+    content: " ▼";
+    font-size: 0.8em;
+}
+</style>
+</head>
+<body>
+<nav>
+    <ul class="menu">
+        <li id="products">
+            <a href="#" class="category">Товары</a>
+            <ul class="submenu">
+                <li>Загрузка...</li>
+            </ul>
+        </li>
+    </ul>
+</nav>
+
+<script>
+fetch('https://dummyjson.com/products')
+    .then(res => res.json())
+    .then(data => {
+        const sub = document.querySelector('#products .submenu');
+        sub.innerHTML = '';
+        
+        let cats = {};
+        data.products.forEach(p => {
+            if (!cats[p.category]) cats[p.category] = [];
+            cats[p.category].push(p);
+        });
+        
+        for (let cat in cats) {
+            const li = document.createElement('li');
+            li.innerHTML = `<a href="#" class="category">${cat}</a>`;
+            
+            const subSub = document.createElement('ul');
+            subSub.className = 'submenu';
+            
+            cats[cat].forEach(p => {
+                const item = document.createElement('li');
+                item.innerHTML = `<a href="#">${p.title}</a>`;
+                subSub.appendChild(item);
+            });
+            
+            li.appendChild(subSub);
+            sub.appendChild(li);
+        }
+    })
+    .catch(err => {
+        document.querySelector('#products .submenu').innerHTML = '<li>Ошибка загрузки</li>';
+    });
+</script>
+</body>
+</html>
